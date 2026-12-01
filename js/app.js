@@ -15,7 +15,8 @@
   const resultMediaWrap = document.getElementById("result-media-wrap");
   const resultTitle = document.getElementById("result-title");
   const resultInfo = document.getElementById("result-info");
-  const downloadLink = document.getElementById("download-link");
+  const downloadBtn = document.getElementById("download-link");
+  const openTabLink = document.getElementById("open-tab-link");
   const copyUrlBtn = document.getElementById("copy-url-btn");
   const saveObsidianBtn = document.getElementById("save-obsidian-btn");
   const historyList = document.getElementById("history-list");
@@ -63,7 +64,6 @@
     }
   }
 
-  // If on a legal/info page without the downloader form, stop here
   if (!form) {
     return;
   }
@@ -79,7 +79,6 @@
   }
 
   function upgradePinimgUrl(url) {
-    // Upgrade Pinterest thumbnail paths (/236x/, /474x/, /564x/, /736x/) to /originals/
     return url.replace(
       /^(https?:\/\/i\.pinimg\.com\/)(?:236x|474x|564x|736x|1200x)(\/)/i,
       "$1originals$2"
@@ -98,7 +97,6 @@
   }
 
   function extractFromHtml(html, sourceUrl) {
-    // 1. Try Open Graph video/image meta tags
     const ogVideo = html.match(/<meta[^>]+property=["']og:video(?::secure_url)?["'][^>]+content=["']([^"']+)["']/i) ||
       html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:video(?::secure_url)?["']/i);
     const ogImage = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
@@ -106,11 +104,12 @@
     const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ||
       html.match(/<title>([^<]+)<\/title>/i);
 
-    // 2. Try direct mp4 / originals URLs inside embedded JSON
-    const mp4Match = html.match(/https:\/\/v\.pinimg\.com\/videos\/[^\s"'\\]+\.mp4/i);
-    const origImgMatch = html.match(/https:\/\/i\.pinimg\.com\/originals\/[^\s"'\\]+/i);
+    const mp4Match = html.match(/https:\/\/v\.pinimg\.com\/videos\/[^\s"'\\<]+\.mp4/i);
+    const origImgMatch = html.match(/https:\/\/i\.pinimg\.com\/originals\/[^\s"'\\<]+/i);
+    const largeImgMatch = html.match(/https:\/\/i\.pinimg\.com\/(?:736x|564x|474x)\/[^\s"'\\<]+/i);
 
     let mediaUrl = null;
+    let fallbackUrl = null;
     let mediaType = "image";
 
     if (mp4Match) {
@@ -121,9 +120,15 @@
       mediaType = "video";
     } else if (origImgMatch) {
       mediaUrl = origImgMatch[0];
+      fallbackUrl = largeImgMatch ? largeImgMatch[0] : null;
       mediaType = "image";
     } else if (ogImage) {
+      fallbackUrl = ogImage[1];
       mediaUrl = upgradePinimgUrl(ogImage[1]);
+      mediaType = "image";
+    } else if (largeImgMatch) {
+      fallbackUrl = largeImgMatch[0];
+      mediaUrl = upgradePinimgUrl(largeImgMatch[0]);
       mediaType = "image";
     }
 
@@ -133,6 +138,7 @@
 
     return {
       mediaUrl: mediaUrl.replace(/\\u002F/g, "/"),
+      fallbackUrl: fallbackUrl ? fallbackUrl.replace(/\\u002F/g, "/") : null,
       mediaType: mediaType,
       title: ogTitle ? ogTitle[1].trim() : "Pinterest Media",
       sourceUrl: sourceUrl,
@@ -140,25 +146,60 @@
     };
   }
 
-  function buildRelayUrl(targetUrl) {
+  function getRelayCandidates(targetUrl) {
     const mode = proxySelect.value;
     if (mode === "direct") {
-      return null;
-    }
-    if (mode === "allorigins") {
-      return "https://api.allorigins.win/raw?url=" + encodeURIComponent(targetUrl);
-    }
-    if (mode === "corsproxy") {
-      return "https://corsproxy.io/?" + encodeURIComponent(targetUrl);
+      return [];
     }
     if (mode === "custom") {
       const prefix = (customProxyInput.value || "").trim();
       if (!prefix) {
         throw new Error("Please enter a custom CORS relay prefix URL.");
       }
-      return prefix + encodeURIComponent(targetUrl);
+      return [{ name: "custom", url: prefix + encodeURIComponent(targetUrl), type: "text" }];
     }
-    return null;
+
+    const list = [
+      { name: "allorigins-json", url: "https://api.allorigins.win/get?url=" + encodeURIComponent(targetUrl), type: "allorigins" },
+      { name: "codetabs", url: "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(targetUrl), type: "text" },
+      { name: "corsproxy", url: "https://corsproxy.io/?" + encodeURIComponent(targetUrl), type: "text" }
+    ];
+
+    if (mode === "corsproxy") {
+      return [list[2], list[0], list[1]];
+    }
+    return list;
+  }
+
+  async function fetchTextViaRelays(targetUrl) {
+    const candidates = getRelayCandidates(targetUrl);
+    if (!candidates.length) {
+      throw new Error(
+        "Direct mode cannot read pinterest.com pages due to browser CORS rules. Switch to a CORS Relay in Static Mode Options or use the Zero-Proxy Bookmarklet."
+      );
+    }
+
+    let lastErr = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const c = candidates[i];
+      try {
+        const resp = await fetch(c.url);
+        if (!resp.ok) {
+          lastErr = new Error("Relay " + c.name + " returned HTTP " + resp.status);
+          continue;
+        }
+        if (c.type === "allorigins") {
+          const data = await resp.json();
+          if (data && data.contents) return data.contents;
+        } else {
+          const text = await resp.text();
+          if (text) return text;
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error("All CORS relays failed. Try the Zero-Proxy Bookmarklet directly on Pinterest.");
   }
 
   async function resolvePinUrl(rawUrl) {
@@ -171,6 +212,7 @@
       const upgraded = upgradePinimgUrl(cleanUrl);
       return {
         mediaUrl: upgraded,
+        fallbackUrl: cleanUrl !== upgraded ? cleanUrl : null,
         mediaType: detectMediaType(upgraded),
         title: "Pinterest Direct Media",
         sourceUrl: cleanUrl,
@@ -178,25 +220,32 @@
       };
     }
 
-    const relayUrl = buildRelayUrl(cleanUrl);
-    if (!relayUrl) {
-      throw new Error(
-        "Direct mode cannot read pinterest.com pages due to browser CORS rules. Switch to a CORS Relay in Static Mode Options, paste an i.pinimg.com URL, or use the Zero-Proxy Bookmarklet."
-      );
+    // 1. Try HTML extraction via CORS relays
+    try {
+      const html = await fetchTextViaRelays(cleanUrl);
+      const extracted = extractFromHtml(html, cleanUrl);
+      if (extracted) return extracted;
+    } catch (_) {
+      // Fall through to oEmbed
     }
 
-    const response = await fetch(relayUrl);
-    if (!response.ok) {
-      throw new Error("Relay returned HTTP " + response.status + ". Try switching relays or use the Zero-Proxy Bookmarklet.");
+    // 2. Fallback: Pinterest oEmbed JSON endpoint via CORS relays
+    const oembedUrl = "https://www.pinterest.com/oembed.json?url=" + encodeURIComponent(cleanUrl);
+    const oembedRaw = await fetchTextViaRelays(oembedUrl);
+    const oembed = JSON.parse(oembedRaw);
+    if (oembed && oembed.thumbnail_url) {
+      const upgraded = upgradePinimgUrl(oembed.thumbnail_url);
+      return {
+        mediaUrl: upgraded,
+        fallbackUrl: oembed.thumbnail_url,
+        mediaType: "image",
+        title: oembed.title || "Pinterest Media",
+        sourceUrl: cleanUrl,
+        fetchedAt: new Date().toISOString()
+      };
     }
 
-    const html = await response.text();
-    const extracted = extractFromHtml(html, cleanUrl);
-    if (!extracted) {
-      throw new Error("Could not find image or video media on that page. Try the Zero-Proxy Bookmarklet directly on Pinterest.");
-    }
-
-    return extracted;
+    throw new Error("Could not extract media from that Pin URL. Use the Zero-Proxy Bookmarklet directly on Pinterest.");
   }
 
   function renderResult(item) {
@@ -214,14 +263,22 @@
       img.src = item.mediaUrl;
       img.alt = item.title || "Pinterest image preview";
       img.loading = "lazy";
+      img.addEventListener("error", function () {
+        if (item.fallbackUrl && img.src !== item.fallbackUrl) {
+          img.src = item.fallbackUrl;
+          currentMedia.mediaUrl = item.fallbackUrl;
+          resultInfo.textContent = item.fallbackUrl;
+          if (openTabLink) openTabLink.href = item.fallbackUrl;
+        }
+      });
       resultMediaWrap.appendChild(img);
     }
 
     resultTitle.textContent = item.title || "Pinterest Media";
     resultInfo.textContent = item.mediaUrl;
-    downloadLink.href = item.mediaUrl;
-    const ext = item.mediaType === "video" ? "mp4" : "jpg";
-    downloadLink.setAttribute("download", "pinsave-" + Date.now() + "." + ext);
+    if (openTabLink) {
+      openTabLink.href = item.mediaUrl;
+    }
     resultCard.classList.remove("hidden");
   }
 
@@ -283,7 +340,6 @@
     });
   }
 
-  // Export current media as an Obsidian-compatible Markdown note
   function exportObsidianNote(item) {
     const dateStr = item.fetchedAt.slice(0, 10);
     const safeTitle = (item.title || "Pinterest Media").replace(/"/g, '\\"');
@@ -321,15 +377,35 @@
     URL.revokeObjectURL(url);
   }
 
-  // Force download via fetch->blob when CORS allows, otherwise fall back to opening the direct link
-  downloadLink.addEventListener("click", async function (e) {
-    if (!currentMedia) return;
-    e.preventDefault();
+  async function fetchBlobWithFallback(mediaUrl) {
     try {
-      showStatus("Preparing direct download...", "info");
-      const resp = await fetch(currentMedia.mediaUrl);
-      if (!resp.ok) throw new Error("Direct fetch blocked");
-      const blob = await resp.blob();
+      const direct = await fetch(mediaUrl);
+      if (direct.ok) return await direct.blob();
+    } catch (_) {
+      // Direct fetch blocked by CORS; try CORS relays
+    }
+
+    const relayUrls = [
+      "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(mediaUrl),
+      "https://corsproxy.io/?" + encodeURIComponent(mediaUrl)
+    ];
+
+    for (let i = 0; i < relayUrls.length; i++) {
+      try {
+        const resp = await fetch(relayUrls[i]);
+        if (resp.ok) return await resp.blob();
+      } catch (_) {
+        // Try next relay
+      }
+    }
+    throw new Error("CORS blocked binary download");
+  }
+
+  downloadBtn.addEventListener("click", async function () {
+    if (!currentMedia) return;
+    try {
+      showStatus("Downloading media file...", "info");
+      const blob = await fetchBlobWithFallback(currentMedia.mediaUrl);
       const blobUrl = URL.createObjectURL(blob);
       const tempA = document.createElement("a");
       tempA.href = blobUrl;
@@ -341,8 +417,7 @@
       URL.revokeObjectURL(blobUrl);
       showStatus("Download started!", "success");
     } catch (_) {
-      window.open(currentMedia.mediaUrl, "_blank", "noopener,noreferrer");
-      showStatus("Opened original media in a new tab (right-click or long-press to save).", "info");
+      showStatus('Direct download was blocked by browser CORS. Click "Open in New Tab" and save from there.', "error");
     }
   });
 
@@ -405,7 +480,6 @@
     renderHistory();
   });
 
-  // Zero-Proxy Bookmarklet generator
   const currentBaseUrl = window.location.href.split("#")[0].split("?")[0];
   const bookmarkletCode =
     "javascript:(function(){var v=document.querySelector('video');var m=v&&v.src?v.src:'';if(!m){var imgs=[].slice.call(document.querySelectorAll('img')).filter(function(i){return /pinimg\\.com/.test(i.src)}).sort(function(a,b){return (b.naturalWidth*b.naturalHeight)-(a.naturalWidth*a.naturalHeight)});if(imgs[0])m=imgs[0].src.replace(/\\/(236x|474x|564x|736x)\\//,'/originals/');}if(!m){alert('No Pinterest media found on this page.');return;}window.open('" +
@@ -427,13 +501,13 @@
     });
   }
 
-  // Handle incoming ?media=...&title=... from the Zero-Proxy Bookmarklet
   const params = new URLSearchParams(window.location.search);
   const incomingMedia = params.get("media");
   if (incomingMedia) {
     const incomingTitle = params.get("title") || "Pinterest Media";
     const item = {
       mediaUrl: upgradePinimgUrl(incomingMedia),
+      fallbackUrl: incomingMedia,
       mediaType: detectMediaType(incomingMedia),
       title: incomingTitle,
       sourceUrl: incomingMedia,

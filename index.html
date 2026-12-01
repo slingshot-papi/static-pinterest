@@ -7,6 +7,7 @@
   <meta name="description" content="Download high-resolution Pinterest images, GIFs, and videos directly in your browser. 100% static, client-side, mobile-friendly, and free to use." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#e60023" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23e60023'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='36' font-weight='bold' text-anchor='middle' fill='white'%3EP%3C/text%3E%3C/svg%3E" />
 
   <!-- Google AdSense Verification & Script Placeholder
        Replace ca-pub-XXXXXXXXXXXXXXXX with your actual AdSense Publisher ID when approved.
@@ -115,8 +116,11 @@
               <h2 id="result-title">Pinterest Media</h2>
               <p id="result-info" class="result-info"></p>
               <div class="result-actions">
-                <a id="download-link" class="btn btn-primary" href="#" download="pinterest-media" target="_blank" rel="noopener noreferrer">
+                <button type="button" id="download-link" class="btn btn-primary">
                   Download Original
+                </button>
+                <a id="open-tab-link" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
+                  Open in New Tab
                 </a>
                 <button type="button" id="copy-url-btn" class="btn btn-secondary">Copy Media URL</button>
                 <button type="button" id="save-obsidian-btn" class="btn btn-outline">Export Obsidian Note (.md)</button>
