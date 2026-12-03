@@ -193,29 +193,35 @@ code {
 
 /* AdSense Containers */
 .ad-wrapper {
-  margin-top: 16px;
-  margin-bottom: 16px;
+  margin-top: 14px;
+  margin-bottom: 6px;
 }
 
 .ad-slot {
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  padding: 10px;
   text-align: center;
 }
 
 .ad-label {
   display: block;
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .ad-placeholder {
-  min-height: 70px;
+  min-height: 10px;
+}
+
+.ad-slot-rectangle {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+
+.ad-slot-rectangle .ad-placeholder {
+  min-height: 110px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -225,57 +231,78 @@ code {
   border-radius: 8px;
 }
 
-.ad-slot-rectangle .ad-placeholder {
-  min-height: 120px;
-}
-
 /* Hero & Downloader */
 .hero-section {
-  padding: 20px 0 32px;
+  padding: 36px 0 28px;
+  background: linear-gradient(180deg, #f3f4f6 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
 }
 
 .hero-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 24px 18px;
+  max-width: 820px;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .hero-card h1 {
-  margin: 0 0 8px;
-  font-size: clamp(1.45rem, 2.8vw, 2.05rem);
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  margin: 0 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 .hero-subtitle {
-  margin: 0 0 22px;
-  font-size: 1rem;
-  max-width: 68ch;
+  margin: 0 auto 24px;
+  font-size: 0.98rem;
+  max-width: 66ch;
   color: var(--text-muted);
+}
+
+.download-form {
+  text-align: left;
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 4px 16px rgba(230, 0, 35, 0.08);
 }
 
 .input-group input[type="url"] {
   width: 100%;
-  padding: 13px 14px;
+  padding: 12px 14px;
   font-size: 1rem;
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
+  border: none;
+  border-radius: 7px;
+  background: transparent;
   color: var(--text);
 }
 
 .input-group input[type="url"]:focus {
   outline: none;
-  border-color: var(--primary);
-  background: var(--surface);
+}
+
+.btn-icon-paste {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-icon-paste:hover {
+  background: #e5e8ef;
 }
 
 .btn {
@@ -696,30 +723,24 @@ code {
     margin: 0 auto;
   }
 
-  .ad-slot-banner .ad-placeholder {
-    min-height: 90px;
-  }
-
   .hero-section {
-    padding: 28px 0 40px;
-  }
-
-  .hero-card {
-    padding: 40px 38px;
+    padding: 48px 0 32px;
   }
 
   .input-group {
     flex-direction: row;
     align-items: stretch;
+    gap: 6px;
   }
 
   .input-group input[type="url"] {
     flex: 1;
-    padding: 14px 16px;
+    padding: 12px 16px;
   }
 
-  .input-group .btn {
-    min-width: 110px;
+  .input-group .btn-primary {
+    min-width: 140px;
+    border-radius: 7px;
   }
 
   .options-grid {
@@ -763,13 +784,15 @@ code {
 }
 
 @media (min-width: 1024px) {
-  .hero-card {
-    padding: 46px 48px;
-  }
-
   .result-card {
     grid-template-columns: 380px 1fr;
     gap: 32px;
+    text-align: left;
+    background: var(--surface);
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
   }
 
   .history-list {

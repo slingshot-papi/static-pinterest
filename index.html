@@ -41,17 +41,6 @@
     </div>
   </header>
 
-  <!-- Top Responsive AdSense Slot (728x90 Desktop / 320x100 Mobile) -->
-  <div class="container ad-wrapper" aria-label="Advertisement">
-    <div class="ad-slot ad-slot-banner" data-ad-slot="top-banner">
-      <span class="ad-label">Advertisement</span>
-      <div class="ad-placeholder">
-        <!-- Insert Google AdSense <ins class="adsbygoogle"> unit here -->
-        <span>Responsive Ad Space (AdSense Ready)</span>
-      </div>
-    </div>
-  </div>
-
   <main id="main-content">
     <!-- Hero & Downloader Tool -->
     <section id="downloader" class="hero-section">
@@ -59,8 +48,7 @@
         <div class="hero-card">
           <h1>Pinterest Image &amp; Video Downloader</h1>
           <p class="hero-subtitle">
-            Save high-resolution Pinterest images, GIFs, and videos directly from your browser.
-            <strong>No backend server, no cloud storage, no tracking.</strong>
+            Save high-resolution Pinterest images, GIFs, and videos directly in your browser — no backend server or cloud storage required.
           </p>
 
           <form id="download-form" class="download-form" novalidate>
@@ -70,15 +58,18 @@
                 type="url"
                 id="pin-url"
                 name="pin-url"
-                placeholder="Paste Pinterest Pin URL (e.g. https://www.pinterest.com/pin/...) or i.pinimg.com link"
+                placeholder="Enter Pinterest URL..."
                 autocomplete="off"
                 required
               />
-              <button type="button" id="paste-btn" class="btn btn-secondary" title="Paste from clipboard">
-                Paste
+              <button type="button" id="paste-btn" class="btn-icon-paste" title="Paste from clipboard" aria-label="Paste from clipboard">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
               </button>
               <button type="submit" id="fetch-btn" class="btn btn-primary">
-                Get Media
+                Download
               </button>
             </div>
 
@@ -107,6 +98,16 @@
           </form>
 
           <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+          <!-- Top Responsive AdSense Slot (Cleanly placed below input bar) -->
+          <div class="ad-wrapper" aria-label="Advertisement">
+            <div class="ad-slot ad-slot-banner" data-ad-slot="top-banner">
+              <span class="ad-label">Advertisement</span>
+              <div class="ad-placeholder">
+                <!-- Insert Google AdSense <ins class="adsbygoogle"> unit here -->
+              </div>
+            </div>
+          </div>
 
           <!-- Result Preview Card -->
           <div id="result-card" class="result-card hidden">
