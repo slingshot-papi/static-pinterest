@@ -16,6 +16,4 @@ Related: [[00-Index]] | [[AdSense-and-ToS-Compliance]]
 
 ## How Media Resolution Works Without a Backend
 - **Direct CDN URLs (`i.pinimg.com`, `v.pinimg.com`)**: Automatically upgrades thumbnail paths (`/236x/`, `/474x/`, `/564x/`, `/736x/`, `/1200x/`) to `/originals/`.
-- **Pin Page URLs (`pinterest.com/pin/...`)**: Browsers block direct cross-origin reads of `pinterest.com` HTML (CORS). The app supports:
-  1. **Zero-Proxy Bookmarklet**: Runs in the user's own `pinterest.com` tab (same-origin), extracts the highest-res image/video, and opens `index.html?media=...`.
-  2. **Configurable Public CORS Relays**: Optional `allorigins.win`, `corsproxy.io`, or a user-supplied relay prefix.
+- **Pin Page URLs (`pinterest.com/pin/...`)**: Browsers block direct cross-origin reads of `pinterest.com` HTML (CORS). The app uses configurable public CORS relays (`allorigins`, `codetabs`, `corsproxy.io`, or a custom relay) with automatic `oembed.json` fallback.

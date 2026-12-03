@@ -34,7 +34,7 @@
       <nav id="primary-nav" class="primary-nav" aria-label="Main navigation">
         <a href="#downloader" class="nav-link active">Downloader</a>
         <a href="#how-it-works" class="nav-link">How It Works</a>
-        <a href="#bookmarklet" class="nav-link">Zero-Proxy Bookmarklet</a>
+        <a href="#history-section" class="nav-link">History</a>
         <a href="about.html" class="nav-link">About</a>
         <a href="contact.html" class="nav-link">Contact</a>
       </nav>
@@ -90,7 +90,7 @@
                   <select id="proxy-select">
                     <option value="allorigins">Public CORS Relay (AllOrigins)</option>
                     <option value="corsproxy">Public CORS Relay (CorsProxy.io)</option>
-                    <option value="direct">Direct / No Relay (for pinimg.com or Bookmarklet)</option>
+                    <option value="direct">Direct / No Relay (for pinimg.com links)</option>
                     <option value="custom">Custom CORS Relay URL</option>
                   </select>
                 </div>
@@ -100,9 +100,8 @@
                 </div>
               </div>
               <p class="hint-text">
-                <strong>Why is a relay optional?</strong> Browsers block direct cross-origin reads of <code>pinterest.com</code> HTML (CORS).
-                For 100% proxy-free extraction, use direct <code>i.pinimg.com</code> links or the
-                <a href="#bookmarklet">Zero-Proxy Bookmarklet</a> below.
+                <strong>Why is a relay optional?</strong> Browsers block direct cross-origin reads of <code>pinterest.com</code> HTML (CORS),
+                so a relay is used for <code>pinterest.com/pin/</code> links while direct <code>i.pinimg.com</code> links resolve without a relay.
               </p>
             </details>
           </form>
@@ -166,21 +165,6 @@
             <h3>Save to Your Device</h3>
             <p>Preview the image or video and tap <strong>Download Original</strong> to save it directly to your PC, Mac, iPhone, or Android device.</p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Zero-Proxy Bookmarklet Section -->
-    <section id="bookmarklet" class="content-section alt-bg">
-      <div class="container">
-        <h2>100% Offline / Zero-Proxy Bookmarklet</h2>
-        <p class="section-intro">
-          Want to extract Pins without any CORS relay at all? Drag the button below to your browser bookmarks bar.
-          When viewing any Pin on <code>pinterest.com</code>, click the bookmark to extract the highest-quality media locally and open it here.
-        </p>
-        <div class="bookmarklet-box">
-          <a id="bookmarklet-link" class="btn btn-primary" href="#">PinSave Extract</a>
-          <button type="button" id="copy-bookmarklet-btn" class="btn btn-secondary">Copy Bookmarklet Code</button>
         </div>
       </div>
     </section>

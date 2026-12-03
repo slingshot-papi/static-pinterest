@@ -21,8 +21,6 @@
   const saveObsidianBtn = document.getElementById("save-obsidian-btn");
   const historyList = document.getElementById("history-list");
   const clearHistoryBtn = document.getElementById("clear-history-btn");
-  const bookmarkletLink = document.getElementById("bookmarklet-link");
-  const copyBookmarkletBtn = document.getElementById("copy-bookmarklet-btn");
   const navToggle = document.getElementById("nav-toggle");
   const primaryNav = document.getElementById("primary-nav");
   const cookieBanner = document.getElementById("cookie-banner");
@@ -175,7 +173,7 @@
     const candidates = getRelayCandidates(targetUrl);
     if (!candidates.length) {
       throw new Error(
-        "Direct mode cannot read pinterest.com pages due to browser CORS rules. Switch to a CORS Relay in Static Mode Options or use the Zero-Proxy Bookmarklet."
+        "Direct mode cannot read pinterest.com pages due to browser CORS rules. Switch to a CORS Relay in Static Mode Options or paste a direct i.pinimg.com URL."
       );
     }
 
@@ -199,7 +197,7 @@
         lastErr = err;
       }
     }
-    throw lastErr || new Error("All CORS relays failed. Try the Zero-Proxy Bookmarklet directly on Pinterest.");
+    throw lastErr || new Error("All CORS relays failed. Please try again or paste a direct i.pinimg.com media URL.");
   }
 
   async function resolvePinUrl(rawUrl) {
@@ -245,7 +243,7 @@
       };
     }
 
-    throw new Error("Could not extract media from that Pin URL. Use the Zero-Proxy Bookmarklet directly on Pinterest.");
+    throw new Error("Could not extract media from that Pin URL. Try pasting a direct i.pinimg.com media URL.");
   }
 
   function renderResult(item) {
@@ -263,6 +261,7 @@
       img.src = item.mediaUrl;
       img.alt = item.title || "Pinterest image preview";
       img.loading = "lazy";
+      img.decoding = "async";
       img.addEventListener("error", function () {
         if (item.fallbackUrl && img.src !== item.fallbackUrl) {
           img.src = item.fallbackUrl;
@@ -479,44 +478,6 @@
     localStorage.removeItem(HISTORY_KEY);
     renderHistory();
   });
-
-  const currentBaseUrl = window.location.href.split("#")[0].split("?")[0];
-  const bookmarkletCode =
-    "javascript:(function(){var v=document.querySelector('video');var m=v&&v.src?v.src:'';if(!m){var imgs=[].slice.call(document.querySelectorAll('img')).filter(function(i){return /pinimg\\.com/.test(i.src)}).sort(function(a,b){return (b.naturalWidth*b.naturalHeight)-(a.naturalWidth*a.naturalHeight)});if(imgs[0])m=imgs[0].src.replace(/\\/(236x|474x|564x|736x)\\//,'/originals/');}if(!m){alert('No Pinterest media found on this page.');return;}window.open('" +
-    currentBaseUrl +
-    "?media='+encodeURIComponent(m)+'&title='+encodeURIComponent(document.title),'_blank');})();";
-
-  if (bookmarkletLink) {
-    bookmarkletLink.href = bookmarkletCode;
-  }
-
-  if (copyBookmarkletBtn) {
-    copyBookmarkletBtn.addEventListener("click", async function () {
-      try {
-        await navigator.clipboard.writeText(bookmarkletCode);
-        showStatus("Bookmarklet code copied! Create a new bookmark and paste it as the URL.", "success");
-      } catch (_) {
-        showStatus("Could not copy bookmarklet code.", "error");
-      }
-    });
-  }
-
-  const params = new URLSearchParams(window.location.search);
-  const incomingMedia = params.get("media");
-  if (incomingMedia) {
-    const incomingTitle = params.get("title") || "Pinterest Media";
-    const item = {
-      mediaUrl: upgradePinimgUrl(incomingMedia),
-      fallbackUrl: incomingMedia,
-      mediaType: detectMediaType(incomingMedia),
-      title: incomingTitle,
-      sourceUrl: incomingMedia,
-      fetchedAt: new Date().toISOString()
-    };
-    renderResult(item);
-    saveToHistory(item);
-    showStatus("Loaded media from Zero-Proxy Bookmarklet!", "success");
-  }
 
   renderHistory();
 })();

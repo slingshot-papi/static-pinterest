@@ -9,6 +9,10 @@ tags: [changelog, releases]
 
 Related: [[00-Index]]
 
+## 2026-12-03 — v1.1.0
+- Removed the 100% Offline / Zero-Proxy Bookmarklet section and script logic.
+- Optimized typography (base font size, `clamp()` heading scale, line-height) and constrained preview image/video dimensions for mobile and desktop viewports.
+
 ## 2026-12-01 — v1.0.0
 - Created static, zero-backend Pinterest Image & Video Downloader (`index.html`, `css/styles.css`, `js/app.js`).
 - Added responsive PC & mobile layout, Zero-Proxy Bookmarklet, and Obsidian `.md` note export.

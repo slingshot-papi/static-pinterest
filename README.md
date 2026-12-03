@@ -6,7 +6,7 @@ A 100% static, client-side Pinterest media downloader built with plain HTML, CSS
 - **Zero Cloud / Zero Backend**: Runs entirely in the browser.
 - **PC & Mobile Responsive**: Touch-friendly layout with collapsible mobile navigation.
 - **Resolution Upgrader**: Automatically upgrades `i.pinimg.com` thumbnail paths (`/236x/`, `/474x/`, `/564x/`, `/736x/`) to `/originals/`.
-- **Zero-Proxy Bookmarklet**: Extract media directly from `pinterest.com` in your own browser without any CORS relay.
+- **CORS Relay & oEmbed Fallback**: Resolves `pinterest.com/pin/...` links client-side via configurable public CORS relays and Pinterest's `oembed.json` fallback.
 - **Obsidian Memory Integration**:
   - Includes an `obsidian-memory/` vault with `[[wikilinks]]` and architecture/compliance notes.
   - Built-in **Export Obsidian Note (.md)** button for any fetched Pin.
