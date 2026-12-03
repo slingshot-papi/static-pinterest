@@ -9,7 +9,7 @@
   --border: #dfe3ea;
   --radius: 12px;
   --shadow: 0 6px 24px rgba(18, 22, 33, 0.07);
-  --max-width: 1040px;
+  --max-width: 1180px;
 }
 
 *, *::before, *::after {
@@ -250,8 +250,9 @@ code {
 }
 
 .hero-subtitle {
-  margin: 0 0 20px;
-  font-size: 0.98rem;
+  margin: 0 0 22px;
+  font-size: 1rem;
+  max-width: 68ch;
   color: var(--text-muted);
 }
 
@@ -666,8 +667,12 @@ code {
   text-align: center;
 }
 
-/* Desktop Breakpoint */
+/* Desktop & Laptop Breakpoints */
 @media (min-width: 768px) {
+  .container {
+    padding: 0 24px;
+  }
+
   .nav-toggle {
     display: none;
   }
@@ -678,46 +683,103 @@ code {
     flex-direction: row;
     border: none;
     padding: 0;
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .nav-link {
+    padding: 8px 12px;
+    font-size: 0.94rem;
+  }
+
+  .ad-slot-banner {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .ad-slot-banner .ad-placeholder {
+    min-height: 90px;
+  }
+
+  .hero-section {
+    padding: 28px 0 40px;
   }
 
   .hero-card {
-    padding: 36px 32px;
+    padding: 40px 38px;
   }
 
   .input-group {
     flex-direction: row;
+    align-items: stretch;
   }
 
   .input-group input[type="url"] {
     flex: 1;
+    padding: 14px 16px;
+  }
+
+  .input-group .btn {
+    min-width: 110px;
+  }
+
+  .options-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .result-card {
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: 340px 1fr;
+    gap: 28px;
     align-items: start;
   }
 
   .result-media-wrap {
-    max-height: 380px;
+    max-height: 440px;
   }
 
   .result-media-wrap img,
   .result-media-wrap video {
-    max-height: 364px;
+    max-height: 424px;
+  }
+
+  .content-section {
+    padding: 48px 0;
   }
 
   .steps-grid {
     grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
   }
 
   .footer-grid {
     grid-template-columns: 2fr 1fr 1fr;
+    gap: 32px;
   }
 
   .cookie-inner {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-card {
+    padding: 46px 48px;
+  }
+
+  .result-card {
+    grid-template-columns: 380px 1fr;
+    gap: 32px;
+  }
+
+  .history-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .faq-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    align-items: start;
   }
 }
