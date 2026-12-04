@@ -9,6 +9,9 @@ tags: [changelog, releases]
 
 Related: [[00-Index]]
 
+## 2026-12-04 — v1.2.1
+- Increased base root font size (`17px` mobile, `18px` desktop) and bumped body, heading, subtitle, step card, FAQ, and navigation text sizes for easier reading.
+
 ## 2026-12-03 — v1.2.0
 - Optimized layout for PC and laptop viewports (`768px` and `1024px+` breakpoints): widened container to `1180px`, added 2-column history and FAQ grids, 2-column options grid, `728x90`-ready desktop AdSense banner sizing, and `380px` desktop media preview column.
 
